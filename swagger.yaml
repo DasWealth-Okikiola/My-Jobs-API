@@ -1,0 +1,132 @@
+openapi: 3.0.0
+info:
+  title: Jobs API
+  description: A production-ready REST API for managing job applications. Built with Node.js, Express, and MongoDB.
+  version: 1.0.0
+servers:
+  - url: https://my-jobs-api-8ybm.onrender.com
+    description: Production Server
+  - url: http://localhost:10000
+    description: Local Server
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Job:
+      type: object
+      properties:
+        company:
+          type: string
+          example: Google
+        position:
+          type: string
+          example: Backend Developer
+        status:
+          type: string
+          enum: [interview, declined, pending]
+          example: pending
+paths:
+  /api/v1/auth/register:
+    post:
+      summary: Register a new user
+      tags: [Authentication]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: {type: string, example: John Doe}
+                email: {type: string, example: john@gmail.com}
+                password: {type: string, example: secret123}
+      responses:
+        201:
+          description: Created
+  /api/v1/auth/login:
+    post:
+      summary: Login user
+      tags: [Authentication]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email: {type: string, example: john@gmail.com}
+                password: {type: string, example: secret123}
+      responses:
+        200:
+          description: Success
+  /api/v1/jobs:
+    get:
+      summary: Get all user jobs
+      tags: [Jobs]
+      security:
+        - bearerAuth: []
+      responses:
+        200:
+          description: Success
+    post:
+      summary: Create a new job
+      tags: [Jobs]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Job'
+      responses:
+        201:
+          description: Created
+  /api/v1/jobs/{id}:
+    get:
+      summary: Get a single job
+      tags: [Jobs]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: string}
+      responses:
+        200:
+          description: Success
+    patch:
+      summary: Update a job
+      tags: [Jobs]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: string}
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Job'
+      responses:
+        200:
+          description: Success
+    delete:
+      summary: Delete a job
+      tags: [Jobs]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: string}
+      responses:
+        200:
+          description: Success
